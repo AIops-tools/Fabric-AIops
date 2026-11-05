@@ -1,7 +1,7 @@
 ---
 name: fabric-aiops
 slug: fabric-aiops
-displayName: "Fabric AIops"
+displayName: "Network Controller Operations (Meraki / Catalyst / CloudVision / UniFi / ACI)"
 summary: "Governed Cisco Meraki + ACI fabric ops: uplink RCA, ACI endpoint trace; 37 tools with audit/undo."
 license: MIT
 homepage: https://github.com/AIops-tools/Fabric-AIops

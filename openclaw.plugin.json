@@ -1,6 +1,6 @@
 {
   "id": "fabric-aiops",
-  "name": "Fabric AIops",
+  "name": "Network Controller Operations (Meraki / Catalyst / CloudVision / UniFi / ACI)",
   "description": "Governed Cisco Meraki + ACI fabric ops: uplink RCA, ACI endpoint trace; 37 tools with audit/undo.",
   "skills": [
     "./skills"
