@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.15.1 — 2026-11-06
+
+- Clarified the searchable display name to identify the supported products. Install IDs and API behavior are unchanged.
+- Kept the network-controller line active based on real Cisco ACI/APIC feedback in issue #1.
+
 ## v0.15.0 — 2026-10-30
 
 ### Security and observability (BREAKING)
