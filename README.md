@@ -1,6 +1,6 @@
 <!-- mcp-name: io.github.AIops-tools/fabric-aiops -->
 
-# Network Controller Operations (Meraki / Catalyst / CloudVision / UniFi / ACI)
+# Cisco Meraki / Catalyst / ACI & Multi-vendor Controller AIops
 
 > **Audit availability:** Real writes require a committed `pending` audit row and stop before contacting the platform if storage is unavailable. Reads and previews may continue with a warning; new audit rows store outcome summaries rather than full responses.
 
@@ -19,10 +19,10 @@ construction**: a registry keyed by `platform` maps every *canonical operation*
 onto each controller's REST API (path templates + response adapters), so adding
 a controller is a registry entry, never new ops/CLI/MCP surface. An operation a
 platform doesn't map returns a clear teaching error ("not supported on X yet —
-open an issue"), never a silent no-op. No platform has yet been exercised
-against a live controller by this tool; the ACI reads are the one part built
-from **real** controller responses (anonymized APIC payloads a production user
-supplied) — see [`docs/VERIFICATION.md`](docs/VERIFICATION.md).
+open an issue"), never a silent no-op. A production user has exercised ACI
+read paths on APIC 5.3 and supplied anonymized real responses. Complete
+end-to-end verification remains open — see
+[`docs/VERIFICATION.md`](docs/VERIFICATION.md).
 
 ## What it does
 

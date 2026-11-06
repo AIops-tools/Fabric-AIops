@@ -224,8 +224,9 @@ by a production user on [issue #1](https://github.com/AIops-tools/Fabric-AIops/i
 (`tests/fixtures/aci/`, with the contributor's own `manifest.json` of what each
 file omits), and their query mechanics against Cisco's own SDK
 (`acitoolkit`). This is stronger than the other platforms' mock basis and
-weaker than a live run: the fixtures are curated excerpts, and this tool has
-not yet talked to an APIC.
+weaker than a complete live run: the fixtures are curated excerpts, and the
+maintainers have not directly connected this tool to an APIC. The reporter did
+run ACI read paths; see below.
 
 ### Provenance, per object and mechanism
 

@@ -1,8 +1,8 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.AIops-tools/fabric-aiops",
-  "title": "Network Controller Operations (Meraki / Catalyst / CloudVision / UniFi / ACI)",
-  "description": "Governed Cisco Meraki + ACI fabric ops: uplink RCA, ACI endpoint trace; 37 tools with audit/undo.",
+  "title": "Cisco Meraki / Catalyst / ACI & Multi-vendor Controller AIops",
+  "description": "Governed Cisco Meraki/Catalyst/ACI, Arista CVP & UniFi ops — 37 MCP tools with audit.",
   "repository": {
     "url": "https://github.com/AIops-tools/Fabric-AIops",
     "source": "github"
