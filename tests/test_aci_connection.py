@@ -88,6 +88,9 @@ def apic(monkeypatch):
     server = HTTPServer(("127.0.0.1", 0), _Apic)
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
+    # Python's HTTP proxy discovery also reads macOS system settings. This
+    # fixture must reach its loopback APIC stand-in directly.
+    monkeypatch.setenv("NO_PROXY", "127.0.0.1,localhost")
     monkeypatch.setenv("FABRIC_APIC1_APIKEY", f"ro-user:{PASSWORD}")
     target = TargetConfig(
         name="apic1", platform=ACI, base_url=f"http://127.0.0.1:{server.server_port}"

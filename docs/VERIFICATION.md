@@ -1,5 +1,20 @@
 # Live verification
 
+## Local test rerun (2026-11-08)
+
+The APIC loopback stand-in was reached through the host's macOS system HTTP
+proxy and returned 502 without receiving a request. Its test fixture now sets
+`NO_PROXY` for loopback, leaving the production controller client's proxy
+behavior unchanged. The full suite passed (613 tests); Ruff and Bandit reported
+no Medium or High findings. No live controller was added by this rerun.
+
+A separate restricted-home rerun exposed five governed write tests that tried
+to create the audit database under the operator's home. The test suite now
+binds audit and undo state to a per-test temporary home. A regression verifies
+that a real governed write leaves its audit row there. The suite passes without
+a pre-set `FABRIC_AIOPS_HOME` (614 tests); Ruff and Bandit report no Medium or
+High findings. The production fail-closed audit behavior is unchanged.
+
 `fabric-aiops` is exercised by a test suite that runs no real controller
 (`uv run pytest`). None of its five platforms — Cisco Meraki Dashboard, Cisco
 Catalyst Center, Arista CloudVision Portal, UniFi Network, Cisco ACI — has yet

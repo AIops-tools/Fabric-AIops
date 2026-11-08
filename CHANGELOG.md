@@ -1,9 +1,11 @@
 # Changelog
 
-## v0.15.1 — 2026-11-06
+## v0.15.1 — 2026-11-08
 
 - Clarified the searchable display name with Cisco Meraki, Catalyst and ACI while retaining Arista and UniFi coverage. Install IDs and API behavior are unchanged.
 - Kept the network-controller line active based on real Cisco ACI/APIC feedback in issue #1.
+- Isolate audit and undo state per test so governed write tests pass on hosts where the operator home is not writable.
+- Keep the APIC loopback test stand-in out of the system HTTP proxy; production controller proxy behavior is unchanged.
 
 ## v0.15.0 — 2026-10-30
 
