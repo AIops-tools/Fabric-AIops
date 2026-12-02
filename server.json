@@ -2,17 +2,17 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.AIops-tools/fabric-aiops",
   "title": "Cisco Meraki / Catalyst / ACI & Multi-vendor Controller AIops",
-  "description": "Governed Cisco Meraki/Catalyst/ACI, Arista CVP & UniFi ops — 37 MCP tools with audit.",
+  "description": "Governed Cisco Meraki/Catalyst/ACI, Arista CVP & UniFi ops — 40 MCP tools with audit.",
   "repository": {
     "url": "https://github.com/AIops-tools/Fabric-AIops",
     "source": "github"
   },
-  "version": "0.15.1",
+  "version": "0.16.0",
   "packages": [
     {
       "registryType": "pypi",
       "identifier": "fabric-aiops",
-      "version": "0.15.1",
+      "version": "0.16.0",
       "transport": {
         "type": "stdio"
       }

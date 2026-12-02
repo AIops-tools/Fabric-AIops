@@ -2,8 +2,8 @@
   "$schema": "https://anthropic.com/claude-code/plugin.schema.json",
   "name": "fabric-aiops",
   "displayName": "Cisco Meraki / Catalyst / ACI & Multi-vendor Controller AIops",
-  "version": "0.15.1",
-  "description": "Governed Cisco Meraki/Catalyst/ACI, Arista CVP & UniFi ops — 37 MCP tools with audit.",
+  "version": "0.16.0",
+  "description": "Governed Cisco Meraki/Catalyst/ACI, Arista CVP & UniFi ops — 40 MCP tools with audit.",
   "author": {
     "name": "Wei Zhou",
     "email": "zhouwei008@gmail.com",

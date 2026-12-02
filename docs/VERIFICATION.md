@@ -280,7 +280,8 @@ not fixtures, except the vPC endpoint above:
 Still not exercised live: a populated fault record from a vPC leaf, a complete
 direct `fvIp` response, session refresh in a long-running MCP server, and
 privilege errors. Inventory excerpts (`fabricNode`/`topSystem`, one leaf) and
-one `l1PhysIf` page were received; inventory is still not built.
+one `l1PhysIf` page were received; the new inventory implementation below is
+not yet validated against those full live paths.
 
 ### Live checklist (ACI)
 
@@ -298,9 +299,35 @@ one `l1PhysIf` page were received; inventory is still not built.
 - [ ] A read-only user denied a tenant: the error says privilege, not expiry.
 - [ ] `aci faults` counts per severity match the GUI's fault summary.
 
-**Not built yet** (need real responses first, as above): leaf/spine inventory
-(`fabricNode`, `topSystem`) and interface state (`l1PhysIf`).
+**New inventory and physical-port reads** are implemented below; `topSystem`
+enrichment and vPC/FEX physical-member resolution remain deferred.
 
 ## Governance hardening — local synthetic verification (2026-10-30)
 
 The shared governance tests exercise a durable `pending` row before a write, refusal when the audit DB cannot persist that row, a visible pending row after finalization failure, explicit reconciliation to `unknown`, async/preview parity, result minimization, and metadata-only telemetry with `AIOPS_WORKFLOW_ID`. The tests use a temporary SQLite DB and synthetic tools; they do not claim a new live upstream write was performed. Existing audit rows and rotated archives from earlier releases are not automatically scrubbed. A pending intent from another process is never auto-reconciled. On POSIX the rotation/intent lock spans processes; on Windows it currently protects only threads in this process.
+
+## ACI inventory and physical ports — 2026-12-02
+
+Requested in [issue #1](https://github.com/AIops-tools/Fabric-AIops/issues/1#issuecomment-6954015189).
+`aci_nodes_list`, `aci_interfaces_list` and `aci_interface_get` add fabricNode
+inventory, l1PhysIf/ethpmPhysIf state and independent native counter reads.
+These additions are **not live-verified**. Unlike the original trace chain,
+their fixtures are synthetic; no new full APIC response batch has been received.
+
+Official basis:
+- [Cisco inventory procedure](https://developer.cisco.com/docs/apic-rest-api-configuration-guide/find-your-switch-inventory/): fabricNode.
+- [Cisco REST query guide](https://www.cisco.com/c/en/us/td/docs/dcn/aci/apic/all/apic-rest-api-configuration-guide/cisco-apic-rest-api-configuration-guide/m_using_the_rest_api.html): subtree/class filtering, ordering and zero-based pages.
+- [Cisco APIC fault guide](https://www.cisco.com/c/en/us/td/docs/switches/datacenter/aci/apic/sw/all/faults/guide/b_APIC_Faults_Errors/b_IFC_Faults_Errors_chapter_01.html): physical-port MO and ethpmPhysIf.
+- [Cisco ACI counter troubleshooting](https://www.cisco.com/c/en/us/support/docs/cloud-systems-management/application-centric-infrastructure-simulator/222919-troubleshoot-and-verify-the-fabric-with.html): rmonEtherStats, rmonDot3Stats, rmonEgrCounters, rmonIfOut.
+
+Tests exercise constant-size paging/probes, invalid inputs, absent operational
+state, admin-down versus link-down, malformed responses, independent failed
+counter reads, exact 64-bit counter strings, and CLI/MCP entry points. A real
+local HTTP stub exercises login cookies, encoded DNs, paging and native counters
+through FabricConnection. This verifies client behavior, not APIC compatibility.
+
+Still needed: full anonymized reads and GUI comparison on APIC for leaf/spine,
+admin-disabled, enabled/no-link, link-up and breakout ports; negotiated speed;
+zero and nonzero native error/drop counters with collection/reset context;
+limited account visibility and multiple pages. Preserve DN mappings across
+samples. A single counter sample cannot establish a rate or root cause.

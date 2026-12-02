@@ -41,12 +41,12 @@ Three flagship signature analyses, plus the guarded reads and writes around them
 ## What works
 
 - **CLI** (`fabric-aiops ...`): `init`, `overview`, `org`, `network`, `device`, `client`, `health`, `aci`, `remediate`, `secret`, `doctor`, `mcp`.
-- **MCP server** (`fabric-aiops mcp` or `fabric-aiops-mcp`): **37 tools** (28 read, 9 write), every one wrapped with the bundled `@governed_tool` harness.
+- **MCP server** (`fabric-aiops mcp` or `fabric-aiops-mcp`): **40 tools** (31 read, 9 write), every one wrapped with the bundled `@governed_tool` harness.
 - **Encrypted credentials**: the controller secret (Meraki API key / Catalyst Center or APIC `username:password` / CVP service-account token / UniFi API key) lives in an encrypted store `~/.fabric-aiops/secrets.enc` (Fernet + scrypt) — **never plaintext on disk**. Unlock with a master password from `FABRIC_AIOPS_MASTER_PASSWORD` (MCP/CI) or an interactive prompt (CLI).
 - **Reversibility**: mutating writes fetch the **real before-state first** and record a faithful inverse (`update_device`/`update_network_vlan` restore prior values; `claim`↔`remove`; `bind`↔`unbind`/rebind). Irreversible ops (`reboot_device`, `blink_device_leds`) record the prior state for audit but declare no undo.
 - **Safety**: every state-changing CLI op supports `--dry-run` and requires double confirmation; every write MCP tool takes a `dry_run` preview.
 
-## Capability matrix (37 MCP tools)
+## Capability matrix (40 MCP tools)
 
 | Domain | Tools | Count | R/W |
 |--------|-------|:-----:|:---:|
@@ -56,7 +56,7 @@ Three flagship signature analyses, plus the guarded reads and writes around them
 | **Devices** | `device_inventory`, `device_status`, `device_uplinks`, `switch_ports`, `wireless_ssids` | 5 | read |
 | **Clients** | `client_list`, `client_get`, `client_usage`, `client_connectivity` | 4 | read |
 | **Health (flagship)** | `uplink_loss_and_latency_rca`, `network_health_score`, `config_template_drift` | 3 | read |
-| **Cisco ACI** (APIC only) | `aci_endpoint_trace`, `aci_epg_segment`, `aci_faults_list` | 3 | read |
+| **Cisco ACI** (APIC only) | `aci_endpoint_trace`, `aci_epg_segment`, `aci_faults_list`, `aci_nodes_list`, `aci_interfaces_list`, `aci_interface_get` | 6 | read |
 | **Remediation** | `reboot_device`, `claim_devices_into_network`, `remove_device_from_network`, `bind_network_to_template`, `unbind_network_from_template` | 5 | write (high) |
 | | `update_device`, `update_network_vlan` | 2 | write (medium) |
 | | `blink_device_leds` | 1 | write (low) |
@@ -117,7 +117,7 @@ catalyst/cvp/unifi are known deferrals.
 ACI has two axes — tenant → VRF → bridge domain → EPG, and pod → node →
 interface — and neither is an organization → network → device tree. Rather than
 make every `network_id` mean something different per call, an `aci` target
-answers the canonical tools with a teaching error and gets three **read-only**
+answers the canonical tools with a teaching error and gets six **read-only**
 ACI-native tools that take ACI references (MAC/IP, tenant/app/EPG names, DNs):
 
 | Tool (CLI) | What it answers |
@@ -125,6 +125,9 @@ ACI-native tools that take ACI references (MAC/IP, tenant/app/EPG names, DNs):
 | `aci_endpoint_trace` (`aci trace --mac/--ip`) | Where is this endpoint and what carries it: attachment (pod / leaf / interface or vPC) → EPG → bridge domain → VRF → the EPG's contracts → filter entries, plus faults whose DN names the EPG or the attachment interface |
 | `aci_epg_segment` (`aci segment TENANT APP EPG`) | The same EPG → BD → VRF → contracts chain from an EPG name |
 | `aci_faults_list` (`aci faults`) | Fabric faults, worst severity first |
+| `aci_nodes_list` (`aci nodes`) | Paged fabric nodes, optionally filtered by role |
+| `aci_interfaces_list` (`aci interfaces POD NODE`) | Paged physical ports with administrative and operational state |
+| `aci_interface_get` (`aci interface POD NODE eth1/10`) | Physical-port state, operational speed and native error/drop counters |
 
 How to read them:
 
@@ -141,9 +144,16 @@ How to read them:
   taboo contracts, imported contract interfaces, preferred-group peers, service
   graphs / L3Out.
 
-Leaf/spine inventory and interface state (`fabricNode`, `topSystem`, `l1PhysIf`)
-are not in this release — they will be built once real responses for those
-classes are available, as the ones above were.
+Leaf/spine inventory (`fabricNode`), physical-port listing (`l1PhysIf` with
+`ethpmPhysIf`) and port details are now available, **not yet live-verified**.
+Use `aci nodes --role leaf`, `aci interfaces POD NODE`, then
+`aci interface POD NODE eth1/10`. Follow `nextPage` using the same `limit`
+(default 20, maximum 100). Port state distinguishes `admin-down`, `link-down`,
+`up` and `unknown`; configured speed is separate from operational speed.
+Native error/drop counters are read independently: absent/invisible is empty,
+a failed probe is null with an error, and neither means zero. Counters retain
+exact APIC strings; a single sample is not a rate or proof of a fault. vPC,
+port-channel and FEX physical-member resolution is not implemented.
 
 ### Per-platform auth
 

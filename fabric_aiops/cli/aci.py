@@ -75,3 +75,43 @@ def aci_faults_cmd(
     print_result(ops.list_faults(
         conn, severity=severity, include_cleared=include_cleared, **limit_kwargs(limit)
     ))
+
+
+@aci_app.command("nodes")
+@cli_errors
+@audited
+def aci_nodes_cmd(role: Annotated[str | None, typer.Option()] = None,
+                  page: Annotated[int, typer.Option(min=1)] = 1,
+                  limit: Annotated[int, typer.Option(min=1, max=100)] = 20,
+                  target: TargetOption = None) -> None:
+    """Paged fabric node inventory (leaf/spine/controller)."""
+    from fabric_aiops.ops import aci_inventory
+    conn, _ = get_connection(target)
+    print_result(aci_inventory.nodes(conn, role=role, page=page, limit=limit))
+
+
+@aci_app.command("interfaces")
+@cli_errors
+@audited
+def aci_interfaces_cmd(pod: int, node: int,
+                       page: Annotated[int, typer.Option(min=1)] = 1,
+                       limit: Annotated[int, typer.Option(min=1, max=100)] = 20,
+                       target: TargetOption = None) -> None:
+    """Paged physical ports, with admin/oper state and negotiated speed."""
+    from fabric_aiops.ops import aci_inventory
+    conn, _ = get_connection(target)
+    print_result(aci_inventory.interfaces(conn, pod, node, page=page, limit=limit))
+
+
+@aci_app.command("interface")
+@cli_errors
+@audited
+def aci_interface_cmd(pod: int, node: int, interface_id: str,
+                      target: TargetOption = None) -> None:
+    """Physical-port state and native counters; missing/failed is unknown, not zero.
+
+    No inferred vPC/FEX members; counters do not prove a root cause or rate.
+    """
+    from fabric_aiops.ops import aci_inventory
+    conn, _ = get_connection(target)
+    print_result(aci_inventory.interface(conn, pod, node, interface_id))

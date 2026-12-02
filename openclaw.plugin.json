@@ -1,7 +1,7 @@
 {
   "id": "fabric-aiops",
   "name": "Cisco Meraki / Catalyst / ACI & Multi-vendor Controller AIops",
-  "description": "Governed Cisco Meraki/Catalyst/ACI, Arista CVP & UniFi ops — 37 MCP tools with audit.",
+  "description": "Governed Cisco Meraki/Catalyst/ACI, Arista CVP & UniFi ops — 40 MCP tools with audit.",
   "skills": [
     "./skills"
   ],
@@ -11,7 +11,7 @@
       "command": "uvx",
       "args": [
         "--from",
-        "fabric-aiops==0.15.1",
+        "fabric-aiops==0.16.0",
         "fabric-aiops-mcp"
       ]
     }

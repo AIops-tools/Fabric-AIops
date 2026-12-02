@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.16.0 — 2026-12-02
+
+### Added
+- Three read-only ACI tools and audited CLI commands: paged fabric nodes,
+  physical interfaces and port detail with separate admin/oper state,
+  operational/configured speed and native error/drop counters (issue #1).
+  Missing/failed counter probes remain explicit; integer strings are retained.
+  vPC/FEX member resolution is not inferred. Not yet live-verified.
+
 ## v0.15.1 — 2026-11-08
 
 - Clarified the searchable display name with Cisco Meraki, Catalyst and ACI while retaining Arista and UniFi coverage. Install IDs and API behavior are unchanged.

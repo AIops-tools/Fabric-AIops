@@ -150,3 +150,49 @@ def aci_faults_list(
         _get_connection(target), severity=severity, include_cleared=include_cleared,
         limit=limit,
     )
+
+
+@mcp.tool()
+@governed_tool(risk_level="low")
+@tool_errors("dict")
+def aci_nodes_list(role: Optional[str] = None, page: int = 1, limit: int = 20,
+                   target: Optional[str] = None) -> dict:
+    """[READ] Paged APIC fabricNode inventory; role leaf/spine/controller or all.
+
+    Follow nextPage with the same limit/role. Empty means absent or invisible;
+    pages are not an atomic inventory snapshot. Native attributes are preserved.
+    """
+    from fabric_aiops.ops import aci_inventory
+    return aci_inventory.nodes(_get_connection(target), role=role, page=page, limit=limit)
+
+
+@mcp.tool()
+@governed_tool(risk_level="low")
+@tool_errors("dict")
+def aci_interfaces_list(pod: int, node: int, page: int = 1, limit: int = 20,
+                        target: Optional[str] = None) -> dict:
+    """[READ] Physical ports on a pod/node, including admin and operational state.
+
+    Follow nextPage with a constant limit. status distinguishes admin-down,
+    link-down (admin up, oper down), up and unknown. Missing state/speed is null,
+    never a healthy state. Does not resolve vPC/FEX physical member mappings.
+    """
+    from fabric_aiops.ops import aci_inventory
+    return aci_inventory.interfaces(_get_connection(target), pod, node, page=page, limit=limit)
+
+
+@mcp.tool()
+@governed_tool(risk_level="low")
+@tool_errors("dict")
+def aci_interface_get(pod: int, node: int, interface_id: str,
+                      target: Optional[str] = None) -> dict:
+    """[READ] Physical-port state, negotiated speed and native error/drop counters.
+
+    interface_id is eth1/10 (or breakout eth1/1/1), not a vPC policy group.
+    Counter probes are separate: items null/error means a failed read, empty
+    means absent or invisible, never zero. Native counter strings preserve exact
+    integers; a single reading is not a rate, root cause or reachability proof.
+    vPC/port-channel/FEX member mapping is not performed. Not yet live-verified.
+    """
+    from fabric_aiops.ops import aci_inventory
+    return aci_inventory.interface(_get_connection(target), pod, node, interface_id)
