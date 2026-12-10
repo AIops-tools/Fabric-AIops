@@ -48,6 +48,12 @@ class APIC:
             data = self.rows
         elif path == f"/api/mo/{DN}.json":
             data = self.rows
+        elif any(path.endswith("/" + rn + ".json") for rn in inv.HISTORY_OBJECTS.values()):
+            cls = next(c for c, rn in inv.HISTORY_OBJECTS.items()
+                       if path.endswith("/" + rn + ".json"))
+            data = [row(cls, {"dn": path.removeprefix("/api/mo/").removesuffix(".json"),
+                              "crcCountCum": "0", "repIntvStart": "synthetic-start",
+                              "repIntvEnd": "synthetic-end"})]
         else:
             raise AssertionError((path, params))
         size = int(params.get("page-size", len(data) or 1))
@@ -166,3 +172,47 @@ def test_detail_rejects_wrong_port_response():
     conn = APIC([row("l1PhysIf", {"dn": DN.replace("eth1/10", "eth1/20")})])
     with pytest.raises(FabricApiError, match="different physical port"):
         inv.interface(conn, 1, 101, "eth1/10")
+
+
+def test_history_preserves_native_interval_and_zero_without_merging_rmon():
+    conn = APIC()
+    original = conn.get
+    def get(path, params=None):
+        for cls, rn in inv.HISTORY_OBJECTS.items():
+            if unquote(path).endswith("/" + rn + ".json"):
+                return {"imdata": [row(cls, {"dn": DN + "/" + rn,
+                    "repIntvStart": "2026-12-09T11:09:58-03:00",
+                    "repIntvEnd": "2026-12-09T11:14:48-03:00",
+                    "crcCountCum": "0", "anyErrorPer": "18446744073709551615"})]}
+        return original(path, params)
+    conn.get = get
+    out = inv.interface(conn, 1, 101, "eth1/10")
+    for value in out["historicalStatistics"].values():
+        assert value["available"] is True
+        assert value["native"]["crcCountCum"] == "0"
+        assert value["native"]["anyErrorPer"] == "18446744073709551615"
+        assert value["native"]["repIntvStart"].endswith("-03:00")
+    assert set(out["counters"]) == set(inv.COUNTER_CLASSES)
+
+
+@pytest.mark.parametrize("failure", ["empty", "denied", "wrong-dn", "wrong-class"])
+def test_history_unavailable_never_becomes_zero(failure):
+    conn = APIC()
+    original = conn.get
+    def get(path, params=None):
+        if any(unquote(path).endswith("/" + rn + ".json") for rn in inv.HISTORY_OBJECTS.values()):
+            if failure == "denied":
+                raise FabricApiError("denied", status_code=403)
+            if failure == "empty":
+                return {"imdata": []}
+            cls = next(c for c, rn in inv.HISTORY_OBJECTS.items()
+                       if unquote(path).endswith("/" + rn + ".json"))
+            return {"imdata": [row("wrong" if failure == "wrong-class" else cls,
+                                   {"dn": "another-interface"})]}
+        return original(path, params)
+    conn.get = get
+    out = inv.interface(conn, 1, 101, "eth1/10")
+    for value in out["historicalStatistics"].values():
+        assert value["native"] is None and value["available"] is False
+        assert bool(value["error"]) == (failure != "empty")
+    assert out["port"]["status"] == "up"

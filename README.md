@@ -290,3 +290,12 @@ bridge domain, VRF, contract, filter entry, faults) and their query mechanics
 against Cisco's own SDK — but a live run of this tool against an APIC is still
 outstanding. [`docs/VERIFICATION.md`](docs/VERIFICATION.md) defines the checklist
 a live run must cover; `fabric-aiops doctor` is the fastest live check.
+
+Historical port statistics: `aci_interface_get` / `aci interface` additionally
+reads three direct five-minute history objects under the physical port DN.
+`historicalStatistics` is separate from RMON `counters`, preserving native
+interval boundaries and cumulative/per-interval strings. Repeated reads may
+cover the same interval. Missing/failed reads are unknown, not zero. No rates,
+egress-drop total or statistics-clear timestamp are inferred. Visibility using
+the MCP identity is not yet live-verified. `operSpeed` on a down port is a
+reported value, not evidence of negotiated speed.

@@ -311,7 +311,8 @@ The shared governance tests exercise a durable `pending` row before a write, ref
 Requested in [issue #1](https://github.com/AIops-tools/Fabric-AIops/issues/1#issuecomment-6954015189).
 `aci_nodes_list`, `aci_interfaces_list` and `aci_interface_get` add fabricNode
 inventory, l1PhysIf/ethpmPhysIf state and independent native counter reads.
-These additions are **not live-verified**. Unlike the original trace chain,
+Initial status on December 2: these additions were **not live-verified**;
+see the December 10 update below for scoped reporter validation. Unlike the original trace chain,
 their fixtures are synthetic; no new full APIC response batch has been received.
 
 Official basis:
@@ -331,3 +332,27 @@ admin-disabled, enabled/no-link, link-up and breakout ports; negotiated speed;
 zero and nonzero native error/drop counters with collection/reset context;
 limited account visibility and multiple pages. Preserve DN mappings across
 samples. A single counter sample cannot establish a rate or root cause.
+
+## User validation and historical statistics — 2026-12-10
+
+[Reporter evidence](https://github.com/AIops-tools/Fabric-AIops/issues/1#issuecomment-7554297307):
+0.16.0 on APIC 6.1(6g), December 9 GUI comparisons. Leaf/spine filtering and
+continuation passed: 72 leaf nodes and 5,336 physical-interface rows across
+101 sequential pages, not an atomic snapshot. Admin-disabled, enabled with
+sfp-missing, connected, error-disabled and breakout-child states/speeds matched
+the GUI. A speed reported while down is not a negotiated speed.
+
+All four RMON probes were empty on 15 samples: unavailable, not zero. GUI
+Inspector reads returned eqptIngrErrPktsHist5min, eqptIngrTotalHist5min and
+eqptEgrTotalHist5min from the respective HDeqpt*5min-0 RNs. One interval had
+explicit zero error/discard values. Repeated Inspector reads covered the same
+interval. The GUI used a different controller and identity; equivalent MCP
+visibility is not established. This comment is the response-shape/endpoint
+evidence; no complete raw fixtures were supplied.
+
+The new client independently reads those exact direct DNs, preserving native
+attributes and interval boundaries in historicalStatistics, separate from RMON.
+Synthetic tests cover zeros, exact large integer strings, absent/denied reads,
+wrong classes and wrong-port DNs. This added path is not live-verified. Nonzero
+errors/drops, egress drops, statistics-clear time and same-MCP-identity reads
+remain outstanding; resets are not interpreted as counter-clear timestamps.

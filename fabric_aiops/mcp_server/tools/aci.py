@@ -192,7 +192,11 @@ def aci_interface_get(pod: int, node: int, interface_id: str,
     Counter probes are separate: items null/error means a failed read, empty
     means absent or invisible, never zero. Native counter strings preserve exact
     integers; a single reading is not a rate, root cause or reachability proof.
-    vPC/port-channel/FEX member mapping is not performed. Not yet live-verified.
+    vPC/port-channel/FEX member mapping is not performed. Historical statistics
+    are separate native five-minute objects with interval
+    boundaries; repeated reads may cover the same interval. MCP-identity
+    history visibility is not yet live-verified. operSpeed on a down port does
+    not establish negotiated speed.
     """
     from fabric_aiops.ops import aci_inventory
     return aci_inventory.interface(_get_connection(target), pod, node, interface_id)

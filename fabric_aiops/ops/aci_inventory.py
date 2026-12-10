@@ -11,9 +11,15 @@ from fabric_aiops.ops._util import clean
 from fabric_aiops.ops.aci_common import aci_get, require_aci
 
 COUNTER_CLASSES = ("rmonEtherStats", "rmonDot3Stats", "rmonEgrCounters", "rmonIfOut")
+HISTORY_OBJECTS = {
+    "eqptIngrErrPktsHist5min": "HDeqptIngrErrPkts5min-0",
+    "eqptIngrTotalHist5min": "HDeqptIngrTotal5min-0",
+    "eqptEgrTotalHist5min": "HDeqptEgrTotal5min-0",
+}
 NOTE = (
     "Not a reachability test or an atomic snapshot. Missing state/counters are unknown, "
-    "not zero. Counters retain native APIC string values and do not establish a current "
+    "not zero. operSpeed while operSt is not up is not negotiated speed. "
+    "Counters retain native APIC string values and do not establish a current "
     "rate or root cause. vPC/port-channel/FEX member mapping is not performed."
 )
 
@@ -118,7 +124,7 @@ def interface(conn: Any, pod: int, node: int, interface_id: str) -> dict:
         "rsp-subtree": "children", "rsp-subtree-class": "ethpmPhysIf"})
     rows = _rows(payload, "l1PhysIf")
     if not rows:
-        return {"dn": dn, "port": None, "counters": None,
+        return {"dn": dn, "port": None, "counters": None, "historicalStatistics": None,
                 "note": "Port does not exist or is not visible to this account; state is unknown."}
     if len(rows) != 1 or rows[0]["l1PhysIf"]["attributes"].get("dn") != dn:
         raise FabricApiError("APIC returned a different physical port than requested.")
@@ -136,4 +142,27 @@ def interface(conn: Any, pod: int, node: int, interface_id: str) -> dict:
             counters[cls] = {"items": None, "available": False, "error":
                              "Counter probe failed; check APIC support and account visibility.",
                              "returned": None, "limit": 20, "truncated": None}
-    return clean({"dn": dn, "port": _port(rows[0]), "counters": counters, "note": NOTE})
+    history = {}
+    for cls, rn in HISTORY_OBJECTS.items():
+        requested_dn = f"{dn}/{rn}"
+        try:
+            payload = aci_get(conn, _mo(requested_dn))
+            entries = _rows(payload, cls)
+            if len(entries) > 1:
+                raise FabricApiError("Multiple rows for one historical statistics DN.")
+            attrs = entries[0][cls]["attributes"] if entries else None
+            if attrs is not None and attrs.get("dn") != requested_dn:
+                raise FabricApiError("Historical statistics DN does not match the requested port.")
+            history[cls] = {"requestedDn": requested_dn, "available": bool(entries),
+                            "native": attrs, "error": None}
+        except FabricApiError:
+            history[cls] = {"requestedDn": requested_dn, "available": False,
+                            "native": None, "error":
+                            "History probe failed; check APIC support and account visibility."}
+    return clean({"dn": dn, "port": _port(rows[0]), "counters": counters,
+                  "historicalStatistics": history, "historyNote":
+                  "Separate five-minute historical objects, not RMON counters. Preserve native "
+                  "interval boundaries; repeated reads may cover the same interval. Missing "
+                  "fields are unknown, not zero. No rate, egress-drop total or statistics-clear "
+                  "time is inferred. MCP identity visibility is not yet live-verified.",
+                  "note": NOTE})

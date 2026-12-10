@@ -1,6 +1,6 @@
 {
   "name": "@zw008/fabric-aiops",
-  "version": "0.16.0",
+  "version": "0.16.1",
   "description": "Governed Cisco Meraki/Catalyst/ACI, Arista CVP & UniFi ops — 40 MCP tools with audit.",
   "private": true,
   "license": "MIT",

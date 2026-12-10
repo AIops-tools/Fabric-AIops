@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.16.1 — 2026-12-10
+
+- Recorded December 4/9 user validation with explicit environment and scope limits.
+- Added separate direct-DN five-minute historical port statistics; preserved native intervals and values, with unknown/failed probes explicit. Down-port speed is not presented as negotiated speed.
+
 ## v0.16.0 — 2026-12-02
 
 ### Added

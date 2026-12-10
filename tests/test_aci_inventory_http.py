@@ -55,6 +55,9 @@ def test_inventory_over_real_http(monkeypatch):
         out = inv.interface(conn, 1, 101, "eth1/10")
         assert out["port"]["operSpeed"] == "10G"
         assert out["counters"]["rmonEtherStats"]["items"][0]["cRCAlignErrors"] == model.counter
+        hist = out["historicalStatistics"]["eqptIngrErrPktsHist5min"]
+        assert hist["available"] is True and hist["native"]["crcCountCum"] == "0"
+        assert hist["native"]["repIntvStart"] == "synthetic-start"
         assert cookies and set(cookies) == {"APIC-cookie=synthetic"}
     finally:
         if conn:
