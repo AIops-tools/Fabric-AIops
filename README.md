@@ -287,8 +287,7 @@ controller or APIC. The first four platforms' API paths are modelled from the
 public API shapes and tested against mocks. The ACI reads are tested against
 **real, anonymized APIC responses** from a production fabric (endpoint, EPG,
 bridge domain, VRF, contract, filter entry, faults) and their query mechanics
-against Cisco's own SDK — but a live run of this tool against an APIC is still
-outstanding. [`docs/VERIFICATION.md`](docs/VERIFICATION.md) defines the checklist
+against Cisco's own SDK — and reporter-supplied live runs against APIC cover specific inventory, port state and historical-statistics cases; broader coverage remains outstanding. [`docs/VERIFICATION.md`](docs/VERIFICATION.md) defines the checklist
 a live run must cover; `fabric-aiops doctor` is the fastest live check.
 
 Historical port statistics: `aci_interface_get` / `aci interface` additionally
@@ -296,6 +295,5 @@ reads three direct five-minute history objects under the physical port DN.
 `historicalStatistics` is separate from RMON `counters`, preserving native
 interval boundaries and cumulative/per-interval strings. Repeated reads may
 cover the same interval. Missing/failed reads are unknown, not zero. No rates,
-egress-drop total or statistics-clear timestamp are inferred. Visibility using
-the MCP identity is not yet live-verified. `operSpeed` on a down port is a
+egress-drop total or statistics-clear timestamp are inferred. A reporter verified visibility through MCP on APIC 6.1(6g) with a renewed session and an environment-specific read-only access configuration; required permissions may differ. `operSpeed` on a down port is a
 reported value, not evidence of negotiated speed.

@@ -353,6 +353,12 @@ evidence; no complete raw fixtures were supplied.
 The new client independently reads those exact direct DNs, preserving native
 attributes and interval boundaries in historicalStatistics, separate from RMON.
 Synthetic tests cover zeros, exact large integer strings, absent/denied reads,
-wrong classes and wrong-port DNs. This added path is not live-verified. Nonzero
-errors/drops, egress drops, statistics-clear time and same-MCP-identity reads
-remain outstanding; resets are not interpreted as counter-clear timestamps.
+wrong classes and wrong-port DNs. See the reporter follow-up below for scoped live verification. Nonzero
+errors/drops, egress drops and statistics-clear time remain outstanding; resets are not interpreted as counter-clear timestamps.
+
+
+## Reporter follow-up — historical statistics, 0.16.1
+
+[Reporter account](https://github.com/AIops-tools/Fabric-AIops/issues/1#issuecomment-7604221523), APIC 6.1(6g): the account with `read-all` in all/common/mgmt could not see the requested statistics in GUI or REST. After adding read-only `admin` in `all`, fresh sessions retrieved all three historical sources on both controllers; restarting the persistent MCP service renewed its session. This is an observed access configuration, not a universal or minimum permission prescription.
+
+MCP returned native string attributes and interval boundaries for connected, error-disabled and breakout-child ports. One connected interval explicitly reported zero errors/discards; the disabled port remained unavailable with `native=null`. All four RMON sources were available on the four tested ports. Nonzero errors/drops, egress-drop interpretation and statistics-clear timestamps remain unverified. This is reporter-supplied live evidence, not an independent run.
