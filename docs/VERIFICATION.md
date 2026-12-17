@@ -362,3 +362,15 @@ errors/drops, egress drops and statistics-clear time remain outstanding; resets 
 [Reporter account](https://github.com/AIops-tools/Fabric-AIops/issues/1#issuecomment-7604221523), APIC 6.1(6g): the account with `read-all` in all/common/mgmt could not see the requested statistics in GUI or REST. After adding read-only `admin` in `all`, fresh sessions retrieved all three historical sources on both controllers; restarting the persistent MCP service renewed its session. This is an observed access configuration, not a universal or minimum permission prescription.
 
 MCP returned native string attributes and interval boundaries for connected, error-disabled and breakout-child ports. One connected interval explicitly reported zero errors/discards; the disabled port remained unavailable with `native=null`. All four RMON sources were available on the four tested ports. Nonzero errors/drops, egress-drop interpretation and statistics-clear timestamps remain unverified. This is reporter-supplied live evidence, not an independent run.
+
+## December 16 acceptance of remaining scoped checks
+
+[Reporter](https://github.com/AIops-tools/Fabric-AIops/issues/1#issuecomment-7747908644),
+0.16.2: selected real samples preserved nonzero ingress cumulative/per-interval
+values separately, native egress-drop fields separately from RMON, and an
+explicit statistics-clear timestamp as native metadata. MCP fields matched API
+samples. No timestamps were inferred or used as health verdicts. Reads were
+separate observations, not an atomic snapshot or general hardware-compatibility
+claim. No faults, counter clears, permission changes or service restarts were
+induced. These complete the remaining agreed scoped checks for issue #1;
+broader hardware and concurrency coverage is not implied.

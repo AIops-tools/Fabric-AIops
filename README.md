@@ -297,3 +297,8 @@ interval boundaries and cumulative/per-interval strings. Repeated reads may
 cover the same interval. Missing/failed reads are unknown, not zero. No rates,
 egress-drop total or statistics-clear timestamp are inferred. A reporter verified visibility through MCP on APIC 6.1(6g) with a renewed session and an environment-specific read-only access configuration; required permissions may differ. `operSpeed` on a down port is a
 reported value, not evidence of negotiated speed.
+
+Reporter follow-up on 0.16.2 also confirmed selected nonzero ingress fields,
+separate native egress-drop fields and an explicit statistics-clear timestamp
+through MCP/API comparison. These scoped observations complete issue #1's
+remaining checks without claiming atomic snapshots or general hardware coverage.

@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Recorded reporter acceptance of nonzero ingress, distinct egress-drop fields and explicit statistics-clear metadata on selected real samples.
+
 ## v0.16.2 — 2026-12-12
 
 - Recorded reporter-scoped 0.16.1 APIC historical statistics verification and access/session observations; remaining coverage is explicitly limited.
