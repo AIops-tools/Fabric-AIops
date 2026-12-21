@@ -145,7 +145,8 @@ How to read them:
   graphs / L3Out.
 
 Leaf/spine inventory (`fabricNode`), physical-port listing (`l1PhysIf` with
-`ethpmPhysIf`) and port details are now available, **not yet live-verified**.
+`ethpmPhysIf`) and port details have scoped reporter live coverage on APIC;
+other cases remain unverified (see [verification details](docs/VERIFICATION.md)).
 Use `aci nodes --role leaf`, `aci interfaces POD NODE`, then
 `aci interface POD NODE eth1/10`. Follow `nextPage` using the same `limit`
 (default 20, maximum 100). Port state distinguishes `admin-down`, `link-down`,
@@ -162,7 +163,7 @@ port-channel and FEX physical-member resolution is not implemented.
 | Cisco Meraki Dashboard | `meraki` | API key (Dashboard → Organization → Settings → API access) | `Authorization: Bearer` (or `auth_style: meraki-key` → `X-Cisco-Meraki-API-Key`) | default `https://api.meraki.com/api/v1` |
 | Cisco Catalyst Center | `catalyst` | `username:password` (one string) | exchanged via `POST /dna/system/api/v1/auth/token` (HTTP Basic) for a ~1 h `X-Auth-Token`, auto-refreshed once on a 401 | required, e.g. `https://<catalyst-center-host>` |
 | Arista CloudVision Portal | `cvp` | service-account token (Settings → Access Control → Service Accounts) | `Authorization: Bearer` | required, e.g. `https://<cvp-host>` |
-| Cisco ACI (APIC) | `aci` | `username:password` (one string; a read-only role is enough — every ACI read is a GET, only the login is a POST) | `POST /api/aaaLogin.json` opens a session carried as a cookie; extended via `/api/aaaRefresh.json` at half its lifetime; one fresh login on a 401/403 (APIC reports an expired session as 403) | required, e.g. `https://<apic-host>` |
+| Cisco ACI (APIC) | `aci` | `username:password` (one string; required read visibility depends on APIC configuration; ACI reads use GET, login uses POST) | `POST /api/aaaLogin.json` opens a session carried as a cookie; extended via `/api/aaaRefresh.json` at half its lifetime; one fresh login on a 401/403 (APIC reports an expired session as 403) | required, e.g. `https://<apic-host>` |
 | UniFi Network | `unifi` | API key (UniFi OS: Settings → Control Plane → Integrations; self-hosted Network Server 9.0+) | `X-API-KEY` (stateless; legacy cookie login is a known deferral) | required — classic controller `https://<host>:8443`, or UniFi OS console `https://<console>/proxy/network` (keep the prefix) |
 
 `fabric-aiops init` walks through the platform choice and stores the right kind
@@ -281,10 +282,11 @@ adapters).
 
 ## Status
 
-No platform has yet been exercised by this tool against a live Meraki
-organization, Catalyst Center appliance, CloudVision Portal instance, UniFi
-controller or APIC. The first four platforms' API paths are modelled from the
-public API shapes and tested against mocks. The ACI reads are tested against
+The maintainer test suite is mock-based. Meraki, Catalyst Center, CloudVision
+Portal and UniFi live validation remains unverified. Scoped reporter live
+coverage exists for selected ACI reads; it does not establish full platform
+compatibility. The first four platforms' API paths are modelled from public
+API shapes and tested against mocks. The ACI reads are tested against
 **real, anonymized APIC responses** from a production fabric (endpoint, EPG,
 bridge domain, VRF, contract, filter entry, faults) and their query mechanics
 against Cisco's own SDK — and reporter-supplied live runs against APIC cover specific inventory, port state and historical-statistics cases; broader coverage remains outstanding. [`docs/VERIFICATION.md`](docs/VERIFICATION.md) defines the checklist

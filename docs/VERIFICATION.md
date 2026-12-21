@@ -16,10 +16,9 @@ a pre-set `FABRIC_AIOPS_HOME` (614 tests); Ruff and Bandit report no Medium or
 High findings. The production fail-closed audit behavior is unchanged.
 
 `fabric-aiops` is exercised by a test suite that runs no real controller
-(`uv run pytest`). None of its five platforms — Cisco Meraki Dashboard, Cisco
-Catalyst Center, Arista CloudVision Portal, UniFi Network, Cisco ACI — has yet
-been validated end-to-end by this tool against a live controller. Until one has,
-we do not claim it works against a real API. The ACI reads are the one part
+(`uv run pytest`). The maintainer has not independently validated the five platforms end-to-end
+against live controllers. A reporter has verified selected ACI reads on APIC;
+other platforms and untested cases remain unverified. The ACI reads are the one part
 whose tests run on **real controller responses** (see [Cisco ACI](#cisco-aci--built-from-real-apic-responses-2026-09-21)).
 
 This document defines exactly what a live verification run must cover, and the
