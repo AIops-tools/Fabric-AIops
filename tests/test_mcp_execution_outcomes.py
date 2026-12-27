@@ -169,3 +169,31 @@ shared.mcp.run(transport='stdio')
         ]
     if mode != "success":
         assert not (outcome_home / "undo.db").exists()
+
+
+@pytest.mark.parametrize(
+    ("shape", "mode"),
+    [(shape, mode) for shape in SHAPES for mode in ("error", "unknown-result", "success")
+     if shape == "dict" or mode != "unknown-result"],
+)
+def test_declared_return_schema_keeps_execution_flag(outcome_home, shape, mode):
+    def typed_probe():
+        if mode == "error":
+            raise ValueError("synthetic typed refusal")
+        if mode == "unknown-result":
+            # Existing declared collection schemas can still return a canonical
+            # diagnostic dict; native SDK validation/handling remains in use.
+            return {"outcomeUnknown": True}
+        return {"items": []} if shape == "dict" else ([] if shape == "list" else "ok")
+
+    typed_probe.__annotations__["return"] = {"dict": dict, "list": list, "str": str}[shape]
+    name = f"outcome_probe_typed_{shape}_{mode}"
+    wrapped = governed_tool(risk_level="low")(error_wrapper(shape)(typed_probe))
+    shared.mcp.tool(name=name)(wrapped)
+    # An unknown dict is only a valid raw value for the declared dict schema;
+    # collection tools keep their list/text diagnostic shapes in the error case.
+    result = asyncio.run(shared.mcp.call_tool(name, {}))
+    assert result.is_error is (mode != "success")
+    with sqlite3.connect(outcome_home / "audit.db") as db:
+        assert db.execute("SELECT status FROM audit_log").fetchall() == [(
+            {"error": "error", "unknown-result": "unknown", "success": "ok"}[mode],)]
