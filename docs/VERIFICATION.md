@@ -373,3 +373,36 @@ separate observations, not an atomic snapshot or general hardware-compatibility
 claim. No faults, counter clears, permission changes or service restarts were
 induced. These complete the remaining agreed scoped checks for issue #1;
 broader hardware and concurrency coverage is not implied.
+
+
+## MCP outcome projection — 2026-12-27 (0.16.3)
+
+The 0.16.2 published wheel was installed outside the checkout with MCP SDK
+2.4.1. Real stdio ClientSession calls with synthetic ValueError/ReadTimeout
+confirmed error/unknown audit rows but isError=false. This is an isolated local
+protocol reproduction, not a new live APIC/Meraki test and does not invalidate
+the previously accepted scope of issue #1.
+
+The adapter executes the registered SDK callable once with raw conversion
+disabled, lets governance finish on the original value, then uses SDK metadata
+conversion and projects canonical errors/unknown into isError=true. Legacy
+list/text errors use explicit internal carriers; ordinary business lists and
+strings are not inferred to be failures from their contents. Audit now
+recognizes those carriers and retains summary-only error/unknown metadata;
+failed calls cannot produce an undo descriptor. Unknown list failures add
+outcomeUnknown/note to the error item while preserving the outer list shape.
+No authorization gate, policy toggle, audit bypass or automatic retry was added.
+
+Tests in test_mcp_execution_outcomes.py cover direct raw values and actual
+stdio clients, one durable pending intent before the synthetic effect, exactly
+one execution, final audit status, absence of failed-call undo, successful
+business error observations, null errors and unknown without an error field.
+They fail against the pre-fix source. Existing live evidence remains scoped to
+its original record; no production faults or writes were induced here.
+
+
+Release checks for 0.16.3: 666 repository tests passed with the locked SDK;
+Ruff and Bandit (zero Medium+) passed. All five root gates passed across 35
+tools. The built wheel was installed into a new venv outside the checkout;
+imports resolved to site-packages, MCP SDK 2.4.1, and all 24 new outcome tests
+passed there. These checks add no live controller acceptance claim.

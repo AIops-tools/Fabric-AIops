@@ -1,6 +1,10 @@
 # Changelog
 
-## Unreleased
+## v0.16.3 — 2026-12-27
+
+- Fixed MCP execution errors and undetermined outcomes being serialized with `isError=false` after governance completed.
+- Explicitly marked legacy list/text error results so audit keeps `error/unknown`, ordinary per-item business errors remain successful, and failed calls cannot acquire false undo records. Existing authorization, durable intent and budget behavior remain in place.
+- Added direct and real stdio regressions covering one execution/one audit intent, raw result contracts and failure/unknown/success boundaries.
 
 - Recorded reporter acceptance of nonzero ingress, distinct egress-drop fields and explicit statistics-clear metadata on selected real samples.
 
