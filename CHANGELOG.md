@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Add layered PR/push CI, weekly full/compatibility runs, and full release checks with verified wheel artifacts.
+
 ## v0.16.3 — 2026-12-27
 
 - Fixed MCP execution errors and undetermined outcomes being serialized with `isError=false` after governance completed.
