@@ -42,7 +42,7 @@ Three flagship signature analyses, plus the guarded reads and writes around them
 
 - **CLI** (`fabric-aiops ...`): `init`, `overview`, `org`, `network`, `device`, `client`, `health`, `aci`, `remediate`, `secret`, `doctor`, `mcp`.
 - **MCP server** (`fabric-aiops mcp` or `fabric-aiops-mcp`): **40 tools** (31 read, 9 write), every one wrapped with the bundled `@governed_tool` harness.
-- **Encrypted credentials**: the controller secret (Meraki API key / Catalyst Center or APIC `username:password` / CVP service-account token / UniFi API key) lives in an encrypted store `~/.fabric-aiops/secrets.enc` (Fernet + scrypt) — **never plaintext on disk**. Unlock with a master password from `FABRIC_AIOPS_MASTER_PASSWORD` (MCP/CI) or an interactive prompt (CLI).
+- **Encrypted credentials**: the controller secret (Meraki API key / Catalyst Center or APIC `username:password` / CVP service-account token / UniFi API key) lives in an encrypted store `~/.fabric-aiops/secrets.enc` (Fernet + scrypt). Unlock with a master password from `FABRIC_AIOPS_MASTER_PASSWORD` (MCP/CI) or an interactive prompt (CLI).
 - **Reversibility**: mutating writes fetch the **real before-state first** and record a faithful inverse (`update_device`/`update_network_vlan` restore prior values; `claim`↔`remove`; `bind`↔`unbind`/rebind). Irreversible ops (`reboot_device`, `blink_device_leds`) record the prior state for audit but declare no undo.
 - **Safety**: every state-changing CLI op supports `--dry-run` and requires double confirmation; every write MCP tool takes a `dry_run` preview.
 
@@ -182,10 +182,12 @@ and the writes fail at the controller — the place that actually owns the
 permission.
 
 So there is no read-only switch, no policy file, no approval gate to configure.
-The one thing the tool guarantees is that nothing is silent: **every call, over
-MCP and over the CLI alike, lands an audit row** in `~/.fabric-aiops/audit.db`,
-and mutating writes still capture their before-state and record an inverse where
-one exists.
+MCP tools and platform CLI commands use the bundled audit path at `~/.fabric-aiops/audit.db`.
+Real platform writes require a durable pending audit intent before execution;
+an unavailable audit store prevents those writes. An unfinished final update
+remains pending for explicit reconciliation. Read-audit persistence failures
+are reported by audit health and diagnostics. Supported reversible writes
+record an inverse only when the actual prior state is available.
 
 > Each tool declares a `risk_level`, kept in agreement with its `[READ]`/`[WRITE]`
 > documentation tag by a test, and carried into the audit row as a descriptive
@@ -304,3 +306,24 @@ Reporter follow-up on 0.16.2 also confirmed selected nonzero ingress fields,
 separate native egress-drop fields and an explicit statistics-clear timestamp
 through MCP/API comparison. These scoped observations complete issue #1's
 remaining checks without claiming atomic snapshots or general hardware coverage.
+
+## Sensitive credential input
+
+`fabric-aiops secret set <target>` keeps the existing hidden terminal prompt.
+For automation, provide the credential through redirected standard input:
+
+```bash
+fabric-aiops secret set primary --stdin < /protected/path/credential.txt
+```
+
+Inject `FABRIC_AIOPS_MASTER_PASSWORD` through your existing runtime secret mechanism when
+running noninteractively; stdin carries the target credential, not the master
+password. Input is bounded to 65,536 characters and removes exactly one final
+LF or CRLF, preserving all other whitespace. Protect and manage any source
+file separately. Python text-stream decoding can normalize source line endings.
+`--value` remains compatible but warns on stderr because a
+command-line value can appear in shell history or process listings.
+
+The store encrypts `secrets.enc`; this does not erase legacy `.env`/`.env.migrated`,
+client-configuration files, backups, or other plaintext copies. Review and
+remove those copies under your own retention procedure after verification.
