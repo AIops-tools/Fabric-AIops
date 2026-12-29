@@ -1,5 +1,13 @@
 # Live verification
 
+## Response integrity — v0.16.5 (2026-12-29)
+
+Reject empty, null or undecodable JSON reads with an explicit API error. Keep legitimate empty write acknowledgements. Route malformed nonempty write responses through the existing uncertain-outcome path. Reject unreadable pages during Link pagination and preserve APIC refusal and refresh handling.
+
+Local regressions in `tests/test_response_integrity.py` exercise HTTPX response decoding with a mock transport. No new live deployment verification is claimed. These checks cover the tested paths and do not validate every upstream response schema.
+
+References include [HTTP 204 semantics](https://www.rfc-editor.org/rfc/rfc9110.html#section-15.3.5), [JSON syntax](https://www.rfc-editor.org/rfc/rfc8259.html#section-2). The decision to require data for a JSON read is a client contract.
+
 ## Local test rerun (2026-11-08)
 
 The APIC loopback stand-in was reached through the host's macOS system HTTP

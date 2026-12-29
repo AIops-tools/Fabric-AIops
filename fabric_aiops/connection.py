@@ -193,7 +193,7 @@ class FabricConnection:
                 status_code=resp.status_code,
                 path=platform.token_path,
             )
-        body = self._parse(resp)
+        body = self._parse(resp, "AUTH", platform.token_path)
         token = body.get("Token") or body.get("token") if isinstance(body, dict) else None
         if not token:
             raise FabricApiError(
@@ -273,14 +273,14 @@ class FabricConnection:
             self._aci_login_failed_at = time.monotonic()
             raise FabricApiError(
                 f"APIC login failed ({resp.status_code}) at {platform.token_path}: "
-                f"{aci_error_text(self._parse(resp)) or 'no error text'}. Check the "
+                f"{_aci_error_detail(resp) or 'no error text'}. Check the "
                 f"'username:password' secret ('fabric-aiops secret set "
                 f"{self._target.name}') and that the account may log in to this "
                 f"login domain.",
                 status_code=resp.status_code,
                 path=platform.token_path,
             )
-        attrs = _aaa_login_attrs(self._parse(resp))
+        attrs = _aaa_login_attrs(self._parse(resp, "AUTH", platform.token_path))
         if not attrs.get("token"):
             self._aci_login_failed_at = time.monotonic()
             raise FabricApiError(
@@ -305,8 +305,8 @@ class FabricConnection:
         try:
             resp = self._client.request("GET", platform.refresh_path)
             ok = 200 <= resp.status_code < 300
-            attrs = _aaa_login_attrs(self._parse(resp)) if ok else {}
-        except httpx.HTTPError:
+            attrs = _aaa_login_attrs(self._parse(resp, "AUTH", platform.refresh_path)) if ok else {}
+        except (httpx.HTTPError, FabricApiError):
             ok, attrs = False, {}
         if ok and attrs.get("token"):
             self._aci_refresh_after = _refresh_deadline(attrs)
@@ -337,7 +337,7 @@ class FabricConnection:
                     f"APIC refused {method} {path} ({resp.status_code}) in a freshly "
                     f"opened session, so this is not an expired session: the "
                     f"account's role/security domain cannot read this object. "
-                    f"{aci_error_text(self._parse(resp))}".strip(),
+                    f"{_aci_error_detail(resp)}".strip(),
                     status_code=resp.status_code,
                     path=path,
                 )
@@ -373,7 +373,7 @@ class FabricConnection:
         """Issue a request and return parsed JSON, translating errors centrally."""
         resp = self._raw_request(method, path, **kwargs)
         self._raise_for_status(resp, path)
-        return self._parse(resp)
+        return self._parse(resp, method, path)
 
     def _raise_for_status(self, resp: Any, path: str) -> None:
         if not (200 <= resp.status_code < 300):
@@ -386,13 +386,27 @@ class FabricConnection:
             )
 
     @staticmethod
-    def _parse(resp: Any) -> Any:
-        if not resp.content:
+    def _parse(resp: Any, method: str, path: str) -> Any:
+        read = method.upper() in ("GET", "AUTH")
+        if not resp.content and not read:
             return {}
         try:
-            return resp.json()
-        except ValueError:
-            return {}
+            data = resp.json() if resp.content else None
+        except (ValueError, RecursionError):
+            if not read:
+                raise httpx.RemoteProtocolError(
+                    "Invalid write response. Verify the operation before retrying."
+                ) from None
+            raise FabricApiError(
+                "Invalid JSON response. Check the API endpoint and any proxy or login page.",
+                status_code=resp.status_code, path=path,
+            ) from None
+        if data is None and read:
+            raise FabricApiError(
+                "Expected JSON data, received an empty or null response.",
+                status_code=resp.status_code, path=path,
+            )
+        return data
 
     def get(self, path: str, **kwargs: Any) -> Any:
         return self.request("GET", path, **kwargs)
@@ -422,11 +436,13 @@ class FabricConnection:
         for _ in range(max(1, max_pages)):
             resp = self._raw_request("GET", next_target, params=next_params or None)
             self._raise_for_status(resp, next_target)
-            page = self._parse(resp)
+            page = self._parse(resp, "GET", next_target)
             if isinstance(page, list):
                 results.extend(page)
             elif isinstance(page, dict):
                 results.append(page)
+            else:
+                raise FabricApiError("Expected a JSON array or page object.", path=next_target)
             headers = getattr(resp, "headers", {}) or {}
             nxt = parse_next_link(headers.get("Link") or headers.get("link"))
             if not nxt:
@@ -437,6 +453,14 @@ class FabricConnection:
 
     def close(self) -> None:
         self._client.close()
+
+
+def _aci_error_detail(resp: Any) -> str:
+    """An unreadable error body must not replace the original refusal."""
+    try:
+        return aci_error_text(resp.json())
+    except ValueError:
+        return ""
 
 
 def aci_error_text(body: Any) -> str:

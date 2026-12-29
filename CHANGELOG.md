@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.16.5 — 2026-12-29
+
+- Reject empty, null or undecodable JSON reads with an explicit API error. Keep legitimate empty write acknowledgements.
+- Route malformed nonempty write responses through the existing uncertain-outcome path.
+- Reject unreadable pages during Link pagination and preserve APIC refusal and refresh handling.
+
 ## v0.16.4 — 2026-12-29
 
 - Add bounded `secret set --stdin` input, retain hidden prompts and legacy `--value` compatibility, and warn about command-line exposure on stderr. Reject invalid or conflicting stdin before unlocking the credential store.

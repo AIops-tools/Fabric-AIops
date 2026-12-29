@@ -101,19 +101,21 @@ def test_post_put_delete_get_dispatch_the_right_verb():
     assert conn.delete("/x")["ok"] == "DELETE"
 
 
-# ── _parse: empty body → {}, non-JSON body → {} ──────────────────────────────
+# ── _parse: reject empty and non-JSON read bodies ──────────────────────────────
 
 
 @pytest.mark.unit
-def test_parse_empty_body_returns_empty_dict():
+def test_parse_empty_body_raises():
     conn = _conn(lambda m, p, kw: _Resp(200, content=b""))
-    assert conn.get("/x") == {}
+    with pytest.raises(FabricApiError):
+        conn.get("/x")
 
 
 @pytest.mark.unit
-def test_parse_non_json_body_returns_empty_dict():
+def test_parse_non_json_body_raises():
     conn = _conn(lambda m, p, kw: _Resp(200, payload=ValueError("not json"), content=b"<html>"))
-    assert conn.get("/x") == {}
+    with pytest.raises(FabricApiError):
+        conn.get("/x")
 
 
 # ── transport error translation (httpx.HTTPError → FabricApiError) ────────────
