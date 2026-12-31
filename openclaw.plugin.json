@@ -11,7 +11,7 @@
       "command": "uvx",
       "args": [
         "--from",
-        "fabric-aiops==0.16.5",
+        "fabric-aiops==0.16.6",
         "fabric-aiops-mcp"
       ]
     }

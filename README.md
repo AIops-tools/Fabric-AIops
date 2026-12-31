@@ -238,7 +238,7 @@ fabric-aiops device inventory --model MS  # switches in the org
 Run as an MCP server (stdio):
 
 ```bash
-export FABRIC_AIOPS_MASTER_PASSWORD=...   # unlock secrets non-interactively
+# Have your launcher inject FABRIC_AIOPS_MASTER_PASSWORD before starting this process.
 fabric-aiops-mcp
 ```
 
